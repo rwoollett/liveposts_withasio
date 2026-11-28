@@ -25,18 +25,7 @@ RUN strip /usr/local/bin/LivePostSvc
 
 FROM runtime_base AS livepostsvc_runtime
 
-ARG node_version=v22.21.1
-RUN cd / && curl -fsSL https://nodejs.org/dist/$node_version/node-$node_version-linux-x64.tar.gz -o node.tar.gz \
-    && tar -xzvf node.tar.gz && rm node.tar.gz \
-    && echo "export PATH=$PATH:/node-$version-linux-x64/bin" >> /root/.bashrc
-
 COPY --from=livepostsvc_builder /usr/local/bin /usr/local/bin
-COPY --from=livepostsvc_builder /usr/src/posts-vite-app /posts-vite-app
-RUN export PATH=$PATH:/node-$node_version-linux-x64/bin
-RUN cd /posts-vite-app; \
-    export PATH=$PATH:/node-$node_version-linux-x64/bin; \
-    npm install; \
-    npm run build; 
 
 ARG GIT_COMMIT
 ARG GIT_BRANCH
