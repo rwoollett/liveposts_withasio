@@ -1,3 +1,0 @@
-[submodule "posts-vite-app"]
-	path = posts-vite-app
-	url = git@github.com:rwoollett/posts-vite-app.git
