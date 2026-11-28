@@ -8,7 +8,6 @@
 #include <mtlog/mt_log.hpp>
 #include "livepostsmodel/pq.h"
 #include "slugger.h"
-#include "../prerender/Prerender.h"
 
 using json = nlohmann::json;
 using Rest::RouteHandler;

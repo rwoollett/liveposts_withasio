@@ -298,7 +298,6 @@ int main(int argc, char *argv[])
     restserver->get("/api/v1/liveposts/user/posts", "*", Rest::DbRequirement::Required, Routes::LivePosts::fetchAuthorPosts);
 
     restserver->put("/api/v1/liveposts/moderate", "*", Rest::DbRequirement::None, Routes::LivePosts::moderate);
-    restserver->put("/api/v1/liveposts/prerender/post", "netproc", Rest::DbRequirement::None, Routes::LivePosts::prerender);
 
     // NetProcessor calls to LivePost Svc. req NetProc_user authorisation from authenticated NetProc user
     restserver->get("/api/v1/liveposts/fetch/post/{postId}", "netproc", Rest::DbRequirement::Required, Routes::LivePosts::fetchPostById);
