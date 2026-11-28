@@ -14,7 +14,6 @@
 #include <filesystem>
 #include <iostream>
 #include <system_error>
-#include <unistd.h>
 
 namespace net = boost::asio;      // from <boost/asio.hpp>
 using tcp = boost::asio::ip::tcp; // from <boost/asio/ip/tcp.hpp>
@@ -24,108 +23,6 @@ using Rest::WSClientManager;
 namespace po = boost::program_options;
 using boost::asio::signal_set;
 namespace fs = std::filesystem;
-
-static bool check_node_path(const char *value)
-{
-  std::cout << "Checking NODE_PATH: ";
-
-  if (!value || value[0] == '\0')
-  {
-    std::cout << "❌ NOT SET\n";
-    return false;
-  }
-
-  fs::path p(value);
-  std::error_code ec;
-
-  if (!fs::exists(p, ec))
-  {
-    std::cout << "❌ DOES NOT EXIST: " << p << "\n";
-    return false;
-  }
-
-  if (!fs::is_regular_file(p, ec))
-  {
-    std::cout << "❌ NOT A FILE: " << p << "\n";
-    return false;
-  }
-
-  auto perms = fs::status(p, ec).permissions();
-  bool executable =
-      (perms & fs::perms::owner_exec) != fs::perms::none ||
-      (perms & fs::perms::group_exec) != fs::perms::none ||
-      (perms & fs::perms::others_exec) != fs::perms::none;
-
-  if (!executable)
-  {
-    std::cout << "❌ NOT EXECUTABLE: " << p << "\n";
-    return false;
-  }
-
-  std::cout << "OK\n";
-  std::cout << "  Path: " << p << "\n";
-  std::cout << "  Executable: yes\n";
-  return true;
-}
-
-static bool check_prerender_script(const char *value)
-{
-  std::cout << "Checking PRERENDER_SCRIPT: ";
-
-  if (!value || value[0] == '\0')
-  {
-    std::cout << "❌ NOT SET\n";
-    return false;
-  }
-
-  fs::path p(value);
-  std::error_code ec;
-
-  if (!fs::exists(p, ec))
-  {
-    std::cout << "❌ DOES NOT EXIST: " << p << "\n";
-    return false;
-  }
-
-  if (!fs::is_regular_file(p, ec))
-  {
-    std::cout << "❌ NOT A FILE: " << p << "\n";
-    return false;
-  }
-
-  auto perms = fs::status(p, ec).permissions();
-  bool readable =
-      (perms & fs::perms::owner_read) != fs::perms::none ||
-      (perms & fs::perms::group_read) != fs::perms::none ||
-      (perms & fs::perms::others_read) != fs::perms::none;
-
-  if (!readable)
-  {
-    std::cout << "❌ NOT READABLE: " << p << "\n";
-    return false;
-  }
-
-  std::cout << "OK\n";
-  std::cout << "  Path: " << p << "\n";
-  std::cout << "  Readable: yes\n";
-  return true;
-}
-
-void prerenderSelfTest()
-{
-  std::cout << "=== Prerender Startup Self‑Test ===\n";
-
-  bool ok1 = check_node_path(std::getenv("NODE_PATH"));
-  bool ok2 = check_prerender_script(std::getenv("PRERENDER_SCRIPT"));
-
-  if (!ok1 || !ok2)
-  {
-    std::cout << "❌ Self‑test FAILED — prerendering disabled\n";
-    throw std::runtime_error("Prerender self‑test failed");
-  }
-
-  std::cout << "✅ Self‑test PASSED — prerender system ready\n";
-}
 
 po::variables_map parse_args(int &argc, char *argv[])
 {
@@ -244,18 +141,6 @@ int main(int argc, char *argv[])
              Rest::PQClientPool::Config().max_size),
          .level = mt_logging::LogLevel::Error,
          .include_thread_id = true});
-
-    try
-    {
-      prerenderSelfTest();
-    }
-    catch (const std::exception &e)
-    {
-      mt_logging::logger().log({fmt::format("LivePostsApi server error {}", e.what()),
-                                mt_logging::LogLevel::Error,
-                                true});
-      return EXIT_FAILURE;
-    }
 
     // The io_context is required for all I/O
     net::io_context ioc{threads};
