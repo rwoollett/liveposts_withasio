@@ -77,7 +77,7 @@ namespace Routes
       op->start();
     }
 
-    inline void renderStatusCompletedPost(RequestContext ctx)
+    inline void renderStatusPost(RequestContext ctx)
     {
       auto op = std::make_shared<RenderStatusOp>(std::move(ctx));
       op->start();

@@ -41,10 +41,25 @@ namespace Routes::LivePosts
       return false;
     }
 
+    if (params_["status"].empty())
+    {
+      sendError("Invalid render status data");
+      return false;
+    }
+
     // Build paramStrings_ (owned)
-    paramStrings_.clear();
-    paramStrings_.push_back(params_["postId"]);
-    paramStrings_.push_back(LivePostsModel::to_string(LivePostsModel::RenderStatus::Completed));
+    try
+    {
+      LivePostsModel::renderStatusFromString(params_["postId"]);
+      paramStrings_.clear();
+      paramStrings_.push_back(params_["postId"]);
+      paramStrings_.push_back(params_["status"]);
+    }
+    catch (const std::exception &e)
+    {
+      sendError("Invalid render status data");
+      return false;
+    }
 
     // Build paramValues_
     paramValues_.clear();
