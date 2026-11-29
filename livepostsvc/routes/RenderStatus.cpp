@@ -50,7 +50,7 @@ namespace Routes::LivePosts
     // Build paramStrings_ (owned)
     try
     {
-      LivePostsModel::renderStatusFromString(params_["postId"]);
+      LivePostsModel::renderStatusFromString(params_["status"]);
       paramStrings_.clear();
       paramStrings_.push_back(params_["postId"]);
       paramStrings_.push_back(params_["status"]);
