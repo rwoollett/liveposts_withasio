@@ -44,14 +44,26 @@ namespace Routes::LivePosts
     paramStrings_.clear();
     paramStrings_.push_back(params_["postId"]);
 
-    // Build paramValues_
     paramValues_.clear();
-    for (auto &s : paramStrings_)
-      paramValues_.push_back(s.c_str());
+    paramValues_.push_back(paramStrings_[0].c_str()); // $1
+
+    if (ctx_.role == "netproc")
+    {
+      mt_logging::logger().log({fmt::format(" FetchPostByIdOp::parseReq  Post {} Authorized role {}",
+                                            params_["postId"],
+                                            ctx_.role),
+                                mt_logging::LogLevel::Debug, true});
+      paramValues_.push_back(nullptr); // $2 = NULL
+    }
+    else
+    {
+      paramStrings_.push_back(ctx_.authUserId);
+      paramValues_.push_back(paramStrings_[1].c_str()); // $2
+    }
 
     // lengths + formats
-    paramLengths_.assign(paramStrings_.size(), 0);
-    paramFormats_.assign(paramStrings_.size(), 0);
+    paramLengths_.assign(paramValues_.size(), 0);
+    paramFormats_.assign(paramValues_.size(), 0);
 
     return true;
   }
@@ -167,5 +179,4 @@ namespace Routes::LivePosts
           send(success_request(req, body));
         });
   }
-
 }
