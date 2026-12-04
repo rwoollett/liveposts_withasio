@@ -48,7 +48,7 @@ namespace Routes::LivePosts
                                        "\"Users\".\"name\" AS \"userName\" "
                                        "FROM \"Posts\" LEFT JOIN \"Users\" ON \"Posts\".\"userId\" = \"Users\".\"id\" "
                                        "WHERE \"Posts\".\"id\"=$1 "
-                                       "AND ($2 IS NULL OR \"Users\".\"authUserId\" = $2) "
+                                       "AND ($2::text IS NULL OR \"Users\".\"authUserId\" = $2::text) "
                                        ";";
   };
 }

@@ -47,12 +47,12 @@ namespace Routes::LivePosts
     paramValues_.clear();
     paramValues_.push_back(paramStrings_[0].c_str()); // $1
 
+    mt_logging::logger().log({fmt::format(" FetchPostByIdOp::parseReq  Post {} Authorized role {}",
+                                          params_["postId"],
+                                          ctx_.role),
+                              mt_logging::LogLevel::Debug, true});
     if (ctx_.role == "netproc")
     {
-      mt_logging::logger().log({fmt::format(" FetchPostByIdOp::parseReq  Post {} Authorized role {}",
-                                            params_["postId"],
-                                            ctx_.role),
-                                mt_logging::LogLevel::Debug, true});
       paramValues_.push_back(nullptr); // $2 = NULL
     }
     else
